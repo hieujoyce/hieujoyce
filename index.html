@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Học Tiếng Anh Qua Video</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-hover: #f0f4ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --scrollbar-track: transparent;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #131c31;
+        --surface-hover: #1b2844;
+        --border: #25334d;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-hover: #93c5fd;
+        --primary-soft: rgba(59, 130, 246, 0.18);
+        --success: #4ade80;
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+        --scrollbar-track: #131c31;
+        --scrollbar-thumb: #334155;
+        --scrollbar-thumb-hover: #475569;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 72px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .view-toggle button.active {
+        color: #0b1120;
+      }
+    }
+
+    /* Chế độ học từng bài (Player + Playlist) */
+    .player-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .player-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-body {
+      padding: 16px 18px 18px;
+    }
+
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .player-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .video-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-done.is-done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .notes-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .notes-box textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+
+    .notes-box textarea:focus {
+      outline: 2px solid var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Playlist */
+    .playlist-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .playlist-header span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .playlist {
+      list-style: none;
+      margin: 0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 540px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    .playlist::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .playlist::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    .playlist::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid var(--surface);
+    }
+
+    .playlist::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .playlist-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .playlist-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .episode-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .playlist-item.active .episode-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .playlist-item.active .episode-num {
+        color: #0b1120;
+      }
+    }
+
+    .episode-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .episode-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .episode-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .done-check {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: transparent;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .done-check:hover {
+      border-color: var(--success);
+    }
+
+    .done-check.is-done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    /* Chế độ hiện tất cả video */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 420px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-card-footer {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Thanh chọn series */
+    .series-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .series-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .series-tab:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+
+    .series-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .series-tab.active {
+        color: #0b1120;
+      }
+    }
+
+    .series-tab-badge {
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .series-tab.active .series-tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .series-tab.active .series-tab-badge {
+        background: rgba(11, 17, 32, 0.2);
+      }
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Series Học Tiếng Anh</h1>
+        <p id="seriesDesc">Danh sách video YouTube nhúng để luyện nghe &amp; ghi chú từ vựng.</p>
+      </div>
+      <div class="header-actions">
+        <div class="progress-pill" aria-live="polite">
+          <span id="progressText">Đã học 0/0</span>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="view-toggle" role="tablist" aria-label="Chế độ hiển thị">
+          <button type="button" id="btnModePlayer" class="active" role="tab" aria-selected="true">Từng video</button>
+          <button type="button" id="btnModeGrid" role="tab" aria-selected="false">Tất cả</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="series-tabs" id="seriesTabs" aria-label="Chọn series"></nav>
+
+    <!-- Chế độ xem từng video kèm danh sách phát -->
+    <main id="playerView" class="player-layout">
+      <section class="card">
+        <div class="video-wrapper">
+          <iframe
+            id="mainPlayer"
+            width="560"
+            height="315"
+            src=""
+            title="YouTube video player"
+            frameborder="0"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+        <div class="player-body">
+          <div class="player-meta">
+            <h2 class="player-title">
+              <span id="currentTitle"></span>
+              <span id="currentId" class="video-id"></span>
+            </h2>
+            <div class="player-controls">
+              <button type="button" class="btn" id="btnPrev">← Trước</button>
+              <button type="button" class="btn" id="btnNext">Tiếp →</button>
+              <button type="button" class="btn btn-done" id="btnMarkDone">✓ Đánh dấu đã học</button>
+            </div>
+          </div>
+
+          <div class="notes-box">
+            <div class="notes-header">
+              <label for="videoNote">Ghi chú từ vựng / câu hay (tự lưu trên trình duyệt)</label>
+              <span id="noteStatus"></span>
+            </div>
+            <textarea id="videoNote" placeholder="Ví dụ: cụm từ mới, cách phát âm, ý chính của video..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card" aria-label="Danh sách video">
+        <div class="playlist-header">
+          Danh sách phát
+          <span id="playlistCount">0 video</span>
+        </div>
+        <ul class="playlist" id="playlist"></ul>
+      </aside>
+    </main>
+
+    <!-- Chế độ hiện tất cả iframe cùng lúc -->
+    <section id="gridView" class="grid-layout hidden" aria-label="Tất cả video"></section>
+
+    <footer>
+      Tiến độ và ghi chú được lưu cục bộ trong trình duyệt của bạn (localStorage).
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =====================================================
+     * CHỈNH SỬA DANH SÁCH SERIES & VIDEO TẠI ĐÂY
+     * Trong mảng `videos`, bạn có thể ghi chỉ ID (vd: "u7etKyusAKQ")
+     * hoặc ghi kèm tiêu đề (vd: { id: "u7etKyusAKQ", title: "Bài 1: Giới thiệu" })
+     * =====================================================
+     */
+    const RAW_SERIES = [
+      {
+        id: "vocab",
+        name: "Vocab",
+        description: "Học từ vựng tiếng Anh qua video.",
+        videos: [
+          "u7etKyusAKQ",
+          "J_i6GojbXto",
+          "wjNARedKDpE",
+          "--YlZTkWBmU",
+          "vIoHFcgTqLE",
+          "PzacYzp6-2k",
+          "KN-fsKCsMv4",
+          "3ko3cIEWuys",
+          "zG6HicULwoY",
+          "BkV5JdZmDrQ",
+          "KNpvxDrt7Wc",
+          "_Gfrg9saUuY",
+          "4txKJGEpPl8",
+          "w6ucyPjA3hI",
+          "5K1teXP8Yt0",
+          "YDgtw8vSHM0",
+          "xz-3XKWiCT0",
+          "tClbdy2Ke6g",
+        ],
+      },
+      {
+        id: "listening-a1-reach",
+        name: "Listening A1 (Reach)",
+        description: "Luyện nghe tiếng Anh trình độ A1 (Reach).",
+        videos: [
+          "InvD76nuP-8",
+          "keBICsDffr4",
+          "HFiSHJ0L5Ao",
+        ],
+      },
+      {
+        id: "listening-mrs-chinh",
+        name: "Listening Mrs Chinh",
+        description: "Luyện nghe tiếng Anh cùng Mrs Chinh.",
+        videos: [
+          "tPF_RFwRdF0",
+          "VPxNBPQ8yts",
+          "vX4anZz3KaM",
+          "9HB8Fj-iKFs",
+          "7qJWmHR764I",
+          "fkfbL-gJ2sw",
+          "SCeAmrozRzo",
+          "cnB5QdzEu_k",
+          "V5aaxS_taDw",
+          "945HTADCk34",
+          "CWWE0qIc7mU",
+          "THeRA-XNQhk",
+        ],
+      },
+      {
+        id: "study-with-me",
+        name: "Study with me",
+        description: "Video học cùng nhau để giữ tập trung.",
+        videos: [
+          "L-mLsFt5ZpI",
+          "LjRygr4xR7g",
+        ],
+      },
+    ];
+
+    const SERIES = RAW_SERIES.map((series) => ({
+      ...series,
+      videos: series.videos.map((entry, index) => {
+        if (typeof entry === "string") {
+          return { id: entry.trim(), title: `Bài ${index + 1}` };
+        }
+        return {
+          id: String(entry.id).trim(),
+          title: entry.title ? String(entry.title).trim() : `Bài ${index + 1}`,
+        };
+      }),
+    }));
+
+    const STORAGE_DONE_KEY = "english_series_done_v1";
+    const STORAGE_NOTES_KEY = "english_series_notes_v1";
+    const STORAGE_MODE_KEY = "english_series_mode_v1";
+    const STORAGE_SERIES_KEY = "english_series_active_v1";
+    const STORAGE_LAST_VIDEO_KEY = "english_series_last_video_v1";
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    const doneSet = new Set(loadJSON(STORAGE_DONE_KEY, []));
+    const notesMap = loadJSON(STORAGE_NOTES_KEY, {});
+    const lastVideoMap = loadJSON(STORAGE_LAST_VIDEO_KEY, {});
+    let currentSeriesIndex = 0;
+    let currentIndex = 0;
+    let currentMode = loadJSON(STORAGE_MODE_KEY, "player");
+    let gridRendered = false;
+
+    // Khởi tạo series & video từ URL hash (#seriesId/videoId hoặc #videoId) hoặc localStorage
+    const initialHash = window.location.hash.replace("#", "").trim();
+    if (initialHash) {
+      const parts = initialHash.split("/");
+      if (parts.length === 2) {
+        const sIdx = SERIES.findIndex((s) => s.id === parts[0]);
+        if (sIdx !== -1) {
+          currentSeriesIndex = sIdx;
+          const vIdx = SERIES[sIdx].videos.findIndex((v) => v.id === parts[1]);
+          if (vIdx !== -1) currentIndex = vIdx;
+        }
+      } else {
+        const sIdx = SERIES.findIndex((s) => s.id === initialHash);
+        if (sIdx !== -1) {
+          currentSeriesIndex = sIdx;
+          const lastId = lastVideoMap[SERIES[sIdx].id];
+          const vIdx = SERIES[sIdx].videos.findIndex((v) => v.id === lastId);
+          currentIndex = vIdx !== -1 ? vIdx : 0;
+        } else {
+          for (let i = 0; i < SERIES.length; i++) {
+            const vIdx = SERIES[i].videos.findIndex((v) => v.id === initialHash);
+            if (vIdx !== -1) {
+              currentSeriesIndex = i;
+              currentIndex = vIdx;
+              break;
+            }
+          }
+        }
+      }
+    } else {
+      const savedSeriesId = loadJSON(STORAGE_SERIES_KEY, "");
+      const sIdx = SERIES.findIndex((s) => s.id === savedSeriesId);
+      if (sIdx !== -1) currentSeriesIndex = sIdx;
+      const activeSeries = SERIES[currentSeriesIndex];
+      if (activeSeries) {
+        const lastId = lastVideoMap[activeSeries.id];
+        const vIdx = activeSeries.videos.findIndex((v) => v.id === lastId);
+        if (vIdx !== -1) currentIndex = vIdx;
+      }
+    }
+
+    // DOM elements
+    const seriesTabsEl = document.getElementById("seriesTabs");
+    const seriesDescEl = document.getElementById("seriesDesc");
+    const mainPlayer = document.getElementById("mainPlayer");
+    const currentTitle = document.getElementById("currentTitle");
+    const currentId = document.getElementById("currentId");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnMarkDone = document.getElementById("btnMarkDone");
+    const videoNote = document.getElementById("videoNote");
+    const noteStatus = document.getElementById("noteStatus");
+    const playlistEl = document.getElementById("playlist");
+    const playlistCount = document.getElementById("playlistCount");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const playerView = document.getElementById("playerView");
+    const gridView = document.getElementById("gridView");
+    const btnModePlayer = document.getElementById("btnModePlayer");
+    const btnModeGrid = document.getElementById("btnModeGrid");
+
+    function getActiveSeries() {
+      return SERIES[currentSeriesIndex];
+    }
+
+    function getActiveVideos() {
+      const s = getActiveSeries();
+      return s ? s.videos : [];
+    }
+
+    function buildEmbedUrl(videoId) {
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+    }
+
+    function renderSeriesTabs() {
+      seriesTabsEl.innerHTML = "";
+      SERIES.forEach((series, index) => {
+        const doneCount = series.videos.filter((v) => doneSet.has(v.id)).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `series-tab${index === currentSeriesIndex ? " active" : ""}`;
+        btn.setAttribute("aria-pressed", String(index === currentSeriesIndex));
+
+        const label = document.createElement("span");
+        label.textContent = series.name;
+
+        const badge = document.createElement("span");
+        badge.className = "series-tab-badge";
+        badge.textContent = `${doneCount}/${series.videos.length}`;
+
+        btn.append(label, badge);
+        btn.addEventListener("click", () => selectSeries(index));
+        seriesTabsEl.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const videos = getActiveVideos();
+      const doneCount = videos.filter((v) => doneSet.has(v.id)).length;
+      const total = videos.length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      progressText.textContent = `Đã học ${doneCount}/${total}`;
+      progressFill.style.width = `${pct}%`;
+      playlistCount.textContent = `${total} video`;
+      renderSeriesTabs();
+    }
+
+    function toggleDone(videoId) {
+      if (doneSet.has(videoId)) {
+        doneSet.delete(videoId);
+      } else {
+        doneSet.add(videoId);
+      }
+      saveJSON(STORAGE_DONE_KEY, Array.from(doneSet));
+      updateProgress();
+      renderPlaylist();
+      updateCurrentDoneButton();
+      if (gridRendered) syncGridDoneButtons();
+    }
+
+    function updateCurrentDoneButton() {
+      const video = getActiveVideos()[currentIndex];
+      if (!video) return;
+      const isDone = doneSet.has(video.id);
+      btnMarkDone.classList.toggle("is-done", isDone);
+      btnMarkDone.textContent = isDone ? "✓ Đã học xong" : "✓ Đánh dấu đã học";
+    }
+
+    function selectSeries(seriesIndex) {
+      if (seriesIndex < 0 || seriesIndex >= SERIES.length) return;
+      if (seriesIndex === currentSeriesIndex) return;
+
+      currentSeriesIndex = seriesIndex;
+      const series = getActiveSeries();
+      saveJSON(STORAGE_SERIES_KEY, series.id);
+      seriesDescEl.textContent = series.description || "";
+
+      const lastId = lastVideoMap[series.id];
+      const vIdx = series.videos.findIndex((v) => v.id === lastId);
+      currentIndex = vIdx !== -1 ? vIdx : 0;
+
+      updateProgress();
+
+      if (currentMode === "grid") {
+        gridView.querySelectorAll("iframe").forEach((iframe) => {
+          iframe.setAttribute("src", "");
+        });
+        renderGrid();
+        const video = series.videos[currentIndex];
+        if (video) {
+          history.replaceState(null, "", `#${series.id}/${video.id}`);
+        }
+      } else {
+        gridRendered = false;
+        selectVideo(currentIndex, true);
+      }
+    }
+
+    function selectVideo(index, updateHash = true) {
+      const series = getActiveSeries();
+      const videos = series ? series.videos : [];
+      if (index < 0 || index >= videos.length) return;
+      currentIndex = index;
+      const video = videos[currentIndex];
+
+      lastVideoMap[series.id] = video.id;
+      saveJSON(STORAGE_LAST_VIDEO_KEY, lastVideoMap);
+
+      mainPlayer.setAttribute("src", buildEmbedUrl(video.id));
+      mainPlayer.title = `${series.name} - ${video.title} - YouTube video player`;
+      currentTitle.textContent = video.title;
+      currentId.textContent = video.id;
+
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === videos.length - 1;
+
+      videoNote.value = notesMap[video.id] || "";
+      noteStatus.textContent = "";
+
+      updateCurrentDoneButton();
+      renderPlaylist();
+
+      const nextHash = `#${series.id}/${video.id}`;
+      if (updateHash && window.location.hash !== nextHash) {
+        history.replaceState(null, "", nextHash);
+      }
+    }
+
+    function renderPlaylist() {
+      const videos = getActiveVideos();
+      playlistEl.innerHTML = "";
+      videos.forEach((video, index) => {
+        const li = document.createElement("li");
+        li.className = `playlist-item${index === currentIndex ? " active" : ""}`;
+        li.addEventListener("click", () => selectVideo(index));
+
+        const num = document.createElement("div");
+        num.className = "episode-num";
+        num.textContent = index + 1;
+
+        const info = document.createElement("div");
+        info.className = "episode-info";
+
+        const title = document.createElement("div");
+        title.className = "episode-title";
+        title.textContent = video.title;
+
+        const sub = document.createElement("div");
+        sub.className = "episode-sub";
+        sub.textContent = video.id;
+
+        info.append(title, sub);
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        const isDone = doneSet.has(video.id);
+        checkBtn.className = `done-check${isDone ? " is-done" : ""}`;
+        checkBtn.title = isDone ? "Bỏ đánh dấu đã học" : "Đánh dấu đã học";
+        checkBtn.setAttribute("aria-label", `${video.title}: ${checkBtn.title}`);
+        checkBtn.textContent = isDone ? "✓" : "";
+        checkBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDone(video.id);
+        });
+
+        li.append(num, info, checkBtn);
+        playlistEl.appendChild(li);
+      });
+    }
+
+    function createIframeElement(video) {
+      const iframe = document.createElement("iframe");
+      iframe.width = "560";
+      iframe.height = "315";
+      iframe.src = buildEmbedUrl(video.id);
+      iframe.title = `${video.title} - YouTube video player`;
+      iframe.frameBorder = "0";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.setAttribute(
+        "allow",
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      );
+      iframe.allowFullscreen = true;
+      return iframe;
+    }
+
+    function renderGrid() {
+      const videos = getActiveVideos();
+      gridView.innerHTML = "";
+      videos.forEach((video) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "video-wrapper";
+        wrapper.appendChild(createIframeElement(video));
+
+        const footer = document.createElement("div");
+        footer.className = "grid-card-footer";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "grid-card-title";
+        titleWrap.textContent = video.title;
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.dataset.videoId = video.id;
+        checkBtn.className = `done-check${doneSet.has(video.id) ? " is-done" : ""}`;
+        checkBtn.textContent = doneSet.has(video.id) ? "✓" : "";
+        checkBtn.title = "Đánh dấu đã học";
+        checkBtn.addEventListener("click", () => toggleDone(video.id));
+
+        footer.append(titleWrap, checkBtn);
+        card.append(wrapper, footer);
+        gridView.appendChild(card);
+      });
+      gridRendered = true;
+    }
+
+    function syncGridDoneButtons() {
+      gridView.querySelectorAll(".done-check").forEach((btn) => {
+        const isDone = doneSet.has(btn.dataset.videoId);
+        btn.classList.toggle("is-done", isDone);
+        btn.textContent = isDone ? "✓" : "";
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode === "grid" ? "grid" : "player";
+      saveJSON(STORAGE_MODE_KEY, currentMode);
+
+      const isGrid = currentMode === "grid";
+      playerView.classList.toggle("hidden", isGrid);
+      gridView.classList.toggle("hidden", !isGrid);
+
+      btnModePlayer.classList.toggle("active", !isGrid);
+      btnModePlayer.setAttribute("aria-selected", String(!isGrid));
+      btnModeGrid.classList.toggle("active", isGrid);
+      btnModeGrid.setAttribute("aria-selected", String(isGrid));
+
+      if (isGrid) {
+        mainPlayer.setAttribute("src", "");
+        if (!gridRendered) {
+          renderGrid();
+        }
+      } else {
+        if (gridRendered) {
+          gridView.querySelectorAll("iframe").forEach((iframe) => {
+            iframe.setAttribute("src", "");
+          });
+          gridRendered = false;
+        }
+        const videos = getActiveVideos();
+        if (videos[currentIndex]) {
+          const expectedSrc = buildEmbedUrl(videos[currentIndex].id);
+          if (mainPlayer.getAttribute("src") !== expectedSrc) {
+            mainPlayer.setAttribute("src", expectedSrc);
+          }
+        }
+      }
+    }
+
+    // Events
+    btnPrev.addEventListener("click", () => selectVideo(currentIndex - 1));
+    btnNext.addEventListener("click", () => selectVideo(currentIndex + 1));
+    btnMarkDone.addEventListener("click", () => {
+      const video = getActiveVideos()[currentIndex];
+      if (video) toggleDone(video.id);
+    });
+    btnModePlayer.addEventListener("click", () => setMode("player"));
+    btnModeGrid.addEventListener("click", () => setMode("grid"));
+
+    let noteTimer = null;
+    videoNote.addEventListener("input", () => {
+      const video = getActiveVideos()[currentIndex];
+      if (!video) return;
+      notesMap[video.id] = videoNote.value;
+      clearTimeout(noteTimer);
+      noteStatus.textContent = "Đang lưu...";
+      noteTimer = setTimeout(() => {
+        saveJSON(STORAGE_NOTES_KEY, notesMap);
+        noteStatus.textContent = "Đã lưu";
+      }, 250);
+    });
+
+    // Khởi tạo
+    const initialSeries = getActiveSeries();
+    if (initialSeries) {
+      seriesDescEl.textContent = initialSeries.description || "";
+    }
+    updateProgress();
+    if (getActiveVideos().length > 0) {
+      selectVideo(currentIndex, false);
+    }
+    setMode(currentMode);
+  </script>
+</body>
+</html>
